@@ -1,0 +1,12 @@
+{
+  "name": "PhishDeflect AI",
+  "description": "Multi-modal visual phishing detection using AI vision and OCR to identify fraudulent emails and websites.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "AI Vision Analysis",
+    "OCR Extraction",
+    "Phishing Probability Scoring"
+  ]
+}

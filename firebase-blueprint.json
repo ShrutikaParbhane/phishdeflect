@@ -1,0 +1,59 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Scan": {
+      "title": "Scan Analysis",
+      "description": "Results of a phishing detection scan",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "verdict": { "type": "string", "enum": ["Legitimate", "Phishing", "Suspicious"] },
+        "confidence": { "type": "number" },
+        "scoreBreakdown": { "type": "object" },
+        "anomalies": { "type": "array" },
+        "summary": { "type": "string" },
+        "timestamp": { "type": "number" }
+      },
+      "required": ["userId", "imageUrl", "verdict", "confidence", "timestamp"]
+    },
+    "Feedback": {
+      "title": "User Feedback",
+      "description": "User corrections and context for a scan result",
+      "type": "object",
+      "properties": {
+        "scanId": { "type": "string" },
+        "userId": { "type": "string" },
+        "userVerdict": { "type": "string", "enum": ["Legitimate", "Phishing"] },
+        "comment": { "type": "string" },
+        "timestamp": { "type": "number" }
+      },
+      "required": ["scanId", "userId", "userVerdict", "timestamp"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "Stores user profile information"
+    },
+    "scans/{scanId}": {
+      "schema": "Scan",
+      "description": "Stores the history of scans performed by users"
+    },
+    "feedback/{feedbackId}": {
+      "schema": "Feedback",
+      "description": "Stores user feedback on scan results"
+    }
+  }
+}

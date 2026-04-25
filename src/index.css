@@ -1,0 +1,63 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;600&family=JetBrains+Mono&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Playfair Display", serif;
+
+  --color-background: #050608;
+  --color-foreground: #d1d5db;
+  --color-card: #0f1117;
+}
+
+@layer base {
+  body {
+    @apply antialiased bg-background text-foreground;
+    font-family: var(--font-sans);
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-card border border-white/10 rounded-xl overflow-hidden;
+  }
+  
+  .glass {
+    @apply bg-black/40 backdrop-blur-md border border-white/10;
+  }
+
+  .accent-border {
+    @apply border-l-4 border-rose-600;
+  }
+
+  .serif {
+    @apply font-serif;
+  }
+
+  .mono {
+    @apply font-mono;
+  }
+}
+
+/* Custom patterns for the technical dashboard look */
+.markdown-content p {
+  @apply mb-4 leading-relaxed;
+}
+
+.markdown-content ul {
+  @apply list-disc list-inside mb-4 space-y-1;
+}
+
+.markdown-content h1, .markdown-content h2, .markdown-content h3 {
+  @apply font-mono text-[10px] font-bold uppercase tracking-widest mt-6 mb-2 text-white/40;
+}
+
+.heatmap-overlay {
+  background: radial-gradient(circle at 40% 50%, rgba(239, 68, 68, 0.4) 0%, transparent 20%), 
+              radial-gradient(circle at 60% 80%, rgba(239, 68, 68, 0.3) 0%, transparent 15%);
+}
+
+.gauge-inner {
+  background: conic-gradient(#ef4444 82%, #1f2937 0deg);
+}
