@@ -11,7 +11,7 @@ import { HistoryView } from './components/HistoryView';
 import { AuthView } from './components/AuthView';
 import { analyzePhishingImage } from './services/geminiService';
 import { AnalysisResult, HistoryItem } from './types';
-import { cn } from './lib/utils';
+import { cn, compressImage } from './lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import { auth, db } from './lib/firebase';
 import { onAuthStateChanged, signOut, User } from 'firebase/auth';
@@ -87,9 +87,19 @@ export default function App() {
       }
     }
 
+    let currentMimeType = mimeType;
+
+    // Compress the image before processing and storing to prevent exceeding Firebase/Gemini size limits
+    try {
+      finalBase64 = await compressImage(finalBase64);
+      currentMimeType = 'image/jpeg'; // compressImage outputs image/jpeg
+    } catch (e) {
+      console.warn("Failed to compress image, using original", e);
+    }
+
     setCurrentImageUrl(finalBase64);
     try {
-      const result = await analyzePhishingImage(finalBase64, mimeType);
+      const result = await analyzePhishingImage(finalBase64, currentMimeType);
       
       const docRef = await addDoc(collection(db, 'scans'), {
         userId: user.uid,
@@ -102,9 +112,13 @@ export default function App() {
       setCurrentScanId(docRef.id);
       setAnalysisResult(result);
       setActiveTab('result');
-    } catch (error) {
+    } catch (error: any) {
       console.error('Analysis failed:', error);
-      alert('Security Protocol Failed: Unable to analyze source image.');
+      if (error.message && error.message.includes('API Key')) {
+        alert('Configuration Error: Please open your .env file and replace "MY_GEMINI_API_KEY" with your actual Gemini API key to get real AI analysis results.');
+      } else {
+        alert('Security Protocol Failed: Unable to analyze source image.');
+      }
     } finally {
       setIsLoading(false);
     }

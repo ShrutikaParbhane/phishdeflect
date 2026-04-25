@@ -4,6 +4,11 @@ import { AnalysisResult } from "../types";
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 export async function analyzePhishingImage(base64Image: string, mimeType: string): Promise<AnalysisResult> {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey || apiKey === "MY_GEMINI_API_KEY") {
+    throw new Error("Missing API Key. Please open the .env file and set GEMINI_API_KEY to your real API key.");
+  }
+
   const prompt = `
     You are an expert Cybersecurity Analyst specializing in Phishing Detection and Visual Mimicry.
     Analyze the provided screenshot of a website, email, or login page.
@@ -18,7 +23,7 @@ export async function analyzePhishingImage(base64Image: string, mimeType: string
   `;
 
   const response = await ai.models.generateContent({
-    model: "gemini-3-flash-preview",
+    model: "gemini-2.5-flash",
     contents: {
       parts: [
         { inlineData: { data: base64Image.split(',')[1], mimeType } },
