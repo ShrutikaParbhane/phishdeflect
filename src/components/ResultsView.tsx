@@ -1,11 +1,36 @@
 import React, { useState } from 'react';
-import { ShieldCheck, ShieldAlert, ShieldQuestion, ExternalLink, Target, AlertTriangle, MessageSquare, Send, CheckCircle } from 'lucide-react';
+import { ShieldCheck, ShieldAlert, ShieldQuestion, ExternalLink, AlertTriangle, MessageSquare, Send, CheckCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { AnalysisResult } from '../types';
 import Markdown from 'react-markdown';
 import { cn } from '../lib/utils';
 import { db, auth } from '../lib/firebase';
 import { addDoc, collection } from 'firebase/firestore';
+
+// Error handling utility as per Firebase integration instructions
+enum OperationType {
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
+  LIST = 'list',
+  GET = 'get',
+  WRITE = 'write',
+}
+
+function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null) {
+  const errInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: auth.currentUser?.uid,
+      email: auth.currentUser?.email,
+      emailVerified: auth.currentUser?.emailVerified,
+    },
+    operationType,
+    path
+  };
+  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  return errInfo.error;
+}
 
 interface ResultsViewProps {
   result: AnalysisResult;
@@ -19,6 +44,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({ result, imageUrl, onRe
   const [userVerdict, setUserVerdict] = useState<'Legitimate' | 'Phishing' | null>(null);
   const [comment, setComment] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [feedbackError, setFeedbackError] = useState<string | null>(null);
 
   const isSafe = result.verdict === 'Legitimate';
   const isDanger = result.verdict === 'Phishing';
@@ -33,8 +59,10 @@ export const ResultsView: React.FC<ResultsViewProps> = ({ result, imageUrl, onRe
     if (!userVerdict || !auth.currentUser) return;
 
     setIsSubmitting(true);
+    setFeedbackError(null);
+    const feedbackPath = 'feedback';
     try {
-      await addDoc(collection(db, 'feedback'), {
+      await addDoc(collection(db, feedbackPath), {
         scanId: scanId || 'transient',
         userId: auth.currentUser.uid,
         userVerdict,
@@ -44,7 +72,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({ result, imageUrl, onRe
       });
       setFeedbackSubmitted(true);
     } catch (error) {
-      console.error('Feedback failed:', error);
+      setFeedbackError(handleFirestoreError(error, OperationType.WRITE, feedbackPath));
     } finally {
       setIsSubmitting(false);
     }
@@ -68,22 +96,22 @@ export const ResultsView: React.FC<ResultsViewProps> = ({ result, imageUrl, onRe
           
           <div className="absolute top-4 left-4">
             <span className="px-3 py-1 bg-black/80 text-white font-mono text-[10px] tracking-widest uppercase border border-white/20">
-              Source Visualization / SSIM Heatmap Active
+              Visual Scan Active / Analyzing Patterns
             </span>
           </div>
 
           <div className="absolute bottom-4 left-4 glass p-3 rounded-lg border border-white/10 hidden md:block">
             <p className="mono text-[10px] text-white/60 leading-tight">
-              [LOG] Running OpenCV Preprocessing... DONE<br />
-              [LOG] Structural Delta: {(1 - result.confidence).toFixed(3)}<br />
-              [LOG] Extracted OCR: {result.extractedText.length} characters
+              [SYSTEM] Image checking... DONE<br />
+              [SYSTEM] Visual Match Score: {(result.confidence).toFixed(2)}<br />
+              [SYSTEM] Text detected: {result.extractedText.length} chars
             </p>
           </div>
         </div>
 
         <div className="card p-6">
           <h3 className="font-mono text-xs font-bold uppercase mb-4 tracking-tighter flex items-center gap-2 text-white/60">
-            <AlertTriangle className="w-4 h-4 text-rose-500" /> Detected Anomalies
+            <AlertTriangle className="w-4 h-4 text-rose-500" /> Security Warnings
           </h3>
           <div className="space-y-3">
             {result.anomalies.map((anomaly, idx) => (
@@ -98,7 +126,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({ result, imageUrl, onRe
                     <span className={cn(
                       "text-[9px] font-bold uppercase px-1.5 py-0.5 rounded",
                       anomaly.severity === 'High' ? 'bg-rose-500/10 text-rose-400' : 'bg-white/5 text-white/40'
-                    )}>{anomaly.severity} Priority</span>
+                    )}>{anomaly.severity} Alert</span>
                   </div>
                   <p className="text-sm text-white/80 leading-snug">{anomaly.description}</p>
                 </div>
@@ -112,21 +140,21 @@ export const ResultsView: React.FC<ResultsViewProps> = ({ result, imageUrl, onRe
       <div className="lg:col-span-5 space-y-6">
         <div className={cn("p-8 rounded-xl border flex flex-col items-center text-center accent-border relative overflow-hidden", verdictBg, verdictBorder, verdictColor)}>
           <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 blur-3xl -mr-16 -mt-16 rounded-full" />
-          <VerdictIcon className="w-16 h-16 mb-4 drop-shadow-[0_0_15px_rgba(239,68,68,0.5)]" />
+          <VerdictIcon className="w-16 h-16 mb-4" />
           <h2 className="serif italic text-3xl mb-2 text-white">{result.verdict}</h2>
           <div className="flex items-center gap-2 bg-black/40 backdrop-blur-sm px-4 py-1.5 rounded-full border border-white/10 mb-4">
-            <span className="mono text-xs font-bold text-white">{(result.confidence * 100).toFixed(1)}% Confidence Score</span>
+            <span className="mono text-xs font-bold text-white">{(result.confidence * 100).toFixed(1)}% Accuracy Score</span>
           </div>
-          <p className="text-[10px] uppercase tracking-widest text-white/40 italic">Global Threat Match: Positive</p>
+          <p className="text-[10px] uppercase tracking-widest text-white/40 italic">Global Threat Database Check</p>
         </div>
 
         <div className="card p-6">
-          <h3 className="font-mono text-[10px] font-bold uppercase mb-4 tracking-widest text-white/40">Diagnostic Indicators</h3>
+          <h3 className="font-mono text-[10px] font-bold uppercase mb-4 tracking-widest text-white/40">Security Checks</h3>
           <div className="space-y-4">
-            <ScoreMeter label="Visual Integrity" score={result.scoreBreakdown.visualAesthetic} />
-            <ScoreMeter label="Branding Alignment" score={result.scoreBreakdown.brandingConsistency} />
-            <ScoreMeter label="Textual Urgency" score={result.scoreBreakdown.textUrgency} invert />
-            <ScoreMeter label="Target Authenticity" score={result.scoreBreakdown.urlAuthenticity} />
+            <ScoreMeter label="Look & Feel" score={result.scoreBreakdown.visualAesthetic} />
+            <ScoreMeter label="Brand Match" score={result.scoreBreakdown.brandingConsistency} />
+            <ScoreMeter label="Urgent Tone" score={result.scoreBreakdown.textUrgency} invert />
+            <ScoreMeter label="Link Safety" score={result.scoreBreakdown.urlAuthenticity} />
           </div>
         </div>
 
@@ -134,7 +162,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({ result, imageUrl, onRe
         <div className="card p-6 relative overflow-hidden">
           <div className="absolute top-0 left-0 w-1 h-full bg-rose-500/20" />
           <h3 className="font-mono text-[10px] font-bold uppercase mb-4 tracking-widest text-white/40 flex items-center gap-2">
-            <MessageSquare className="w-3 h-3" /> Training Feedback Loop
+            <MessageSquare className="w-3 h-3" /> Help us improve
           </h3>
           
           <AnimatePresence mode="wait">
@@ -148,7 +176,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({ result, imageUrl, onRe
                 className="space-y-4"
               >
                 <p className="text-xs text-white/50 leading-relaxed font-sans">
-                  Help fine-tune our detection engine. Was this assessment accurate?
+                  Was this scan accurate? Let us know.
                 </p>
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -161,7 +189,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({ result, imageUrl, onRe
                         : 'bg-white/5 border-white/10 text-white/40 hover:border-white/20'
                     )}
                   >
-                    LEGITIMATE
+                    REAL / SAFE
                   </button>
                   <button
                     type="button"
@@ -173,13 +201,14 @@ export const ResultsView: React.FC<ResultsViewProps> = ({ result, imageUrl, onRe
                         : 'bg-white/5 border-white/10 text-white/40 hover:border-white/20'
                     )}
                   >
-                    FRAUDULENT
+                    FAKE / SCAM
                   </button>
                 </div>
+                {feedbackError && <p className="text-[10px] text-rose-500 font-mono">{feedbackError}</p>}
                 <textarea
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
-                  placeholder="Additional context/corrections..."
+                  placeholder="Notes (optional)..."
                   className="w-full bg-white/5 border border-white/10 rounded-lg p-3 text-xs text-white focus:outline-none focus:border-white/20 transition-all font-sans min-h-[60px]"
                 />
                 <button
@@ -187,7 +216,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({ result, imageUrl, onRe
                   disabled={!userVerdict || isSubmitting}
                   className="w-full py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-lg font-mono text-[10px] uppercase tracking-widest transition-all disabled:opacity-30 border border-white/10 flex items-center justify-center gap-2"
                 >
-                  {isSubmitting ? <Send className="w-3 h-3 animate-pulse" /> : 'Submit Intelligence'}
+                  {isSubmitting ? <Send className="w-3 h-3 animate-pulse" /> : 'Send Report'}
                 </button>
               </motion.form>
             ) : (
@@ -198,15 +227,15 @@ export const ResultsView: React.FC<ResultsViewProps> = ({ result, imageUrl, onRe
                 className="py-4 text-center space-y-2"
               >
                 <CheckCircle className="w-8 h-8 text-emerald-500 mx-auto" />
-                <p className="text-xs text-emerald-400 font-mono uppercase tracking-widest">Feedback Logged</p>
-                <p className="text-[10px] text-white/30 font-sans">Retraining cycles updated successfully.</p>
+                <p className="text-xs text-emerald-400 font-mono uppercase tracking-widest">Report Sent</p>
+                <p className="text-[10px] text-white/30 font-sans">Thank you for your report.</p>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
 
         <div className="card p-6 bg-white/[0.01]">
-          <h3 className="font-mono text-[10px] font-bold uppercase mb-4 text-white/20 tracking-widest">Recommended Actions</h3>
+          <h3 className="font-mono text-[10px] font-bold uppercase mb-4 text-white/20 tracking-widest">What to do now</h3>
           <ul className="space-y-3">
             {result.recommendations.map((rec, idx) => (
               <li key={idx} className="flex gap-3 text-xs">
@@ -222,13 +251,13 @@ export const ResultsView: React.FC<ResultsViewProps> = ({ result, imageUrl, onRe
           className="w-full py-4 bg-white/5 hover:bg-white/10 border border-white/10 text-white rounded-xl font-mono text-[10px] uppercase tracking-widest transition-all flex items-center justify-center gap-3 group"
           id="new-scan-button"
         >
-          Initialize New Scan Sequence <ExternalLink className="w-3 h-3 opacity-30 group-hover:opacity-100 transition-all" />
+          Start New Scan <ExternalLink className="w-3 h-3 opacity-30 group-hover:opacity-100 transition-all" />
         </button>
       </div>
 
       <div className="lg:col-span-12">
         <div className="card p-8 bg-white/[0.02]">
-          <h3 className="font-mono text-[10px] font-bold uppercase mb-6 tracking-widest text-white/30">Executive Summary Analysis</h3>
+          <h3 className="font-mono text-[10px] font-bold uppercase mb-6 tracking-widest text-white/30">Analysis Summary</h3>
           <div className="prose prose-sm max-w-none prose-invert text-white/60 leading-relaxed markdown-content">
             <Markdown>{result.summary}</Markdown>
           </div>

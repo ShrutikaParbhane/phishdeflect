@@ -146,14 +146,14 @@ export default function App() {
             <Shield size={18} />
           </div>
           <div className="flex flex-col -space-y-0.5">
-            <h1 className="serif italic text-xl tracking-tight text-white">PhishDeflect <span className="text-[10px] font-sans not-italic font-light opacity-50 ml-2 tracking-widest text-[#d1d5db]">INTELLIGENCE v4.2</span></h1>
+            <h1 className="serif italic text-xl tracking-tight text-white">PhishDeflect <span className="text-[10px] font-sans not-italic font-light opacity-50 ml-2 tracking-widest text-[#d1d5db]">SECURITY v1.0</span></h1>
           </div>
         </div>
 
         <div className="flex items-center gap-4">
           <div className="hidden lg:flex items-center gap-6 mr-4">
             <div className="text-right">
-              <p className="text-[10px] uppercase tracking-widest opacity-40">Operator</p>
+              <p className="text-[10px] uppercase tracking-widest opacity-40">User</p>
               <p className="mono text-[11px] text-white/80">{user.displayName || user.email}</p>
             </div>
           </div>
@@ -163,20 +163,20 @@ export default function App() {
               active={activeTab === 'scan'} 
               onClick={() => setActiveTab('scan')} 
               icon={<Zap size={14} />}
-              label="SCAN"
+              label="NEW SCAN"
             />
             <NavButton 
               active={activeTab === 'history'} 
               onClick={() => setActiveTab('history')} 
               icon={<History size={14} />}
-              label="AUDIT"
+              label="HISTORY"
             />
           </div>
 
           <button 
             onClick={handleLogout}
             className="p-2 hover:bg-rose-500/10 text-white/40 hover:text-rose-400 rounded-full transition-all border border-transparent hover:border-rose-500/20"
-            title="Terminate Session"
+            title="Log Out"
           >
             <LogOut size={16} />
           </button>
@@ -195,12 +195,12 @@ export default function App() {
             >
               <div className="text-center space-y-6">
                 <h2 className="serif italic text-4xl lg:text-6xl text-white leading-tight">
-                  Neural <span className="not-italic font-black font-sans uppercase text-rose-500 tracking-tighter">Phishing</span> Detection Protocol
+                  Detect <span className="not-italic font-black font-sans uppercase text-rose-500 tracking-tighter">Fake</span> Emails and Websites
                 </h2>
                 <div className="flex items-center justify-center gap-4">
                   <div className="h-[1px] w-20 bg-gradient-to-r from-transparent to-white/10" />
-                  <p className="text-white/40 text-sm font-mono uppercase tracking-[0.2em]">Visual Mimicry Analysis Engine</p>
-                  <div className="h-[1px] w-20 bg-gradient-to-l from-transparent to-white/10" />
+                  <p className="text-white/40 text-sm font-mono uppercase tracking-[0.2em]">Artificial Intelligence Security</p>
+                  <div className="h-[1px] w-20 bg-gradient-l from-transparent to-white/10" />
                 </div>
               </div>
 
@@ -222,11 +222,11 @@ export default function App() {
             >
               <div className="flex items-center justify-between mb-8 border-b border-white/5 pb-6">
                 <div>
-                  <h2 className="serif italic text-3xl text-white">Security Audit Logs</h2>
-                  <p className="text-white/40 text-sm mt-1">Reviewing historical threat vectors for operator 0x0{user.uid.substring(0, 4)}</p>
+                  <h2 className="serif italic text-3xl text-white">Your Scan History</h2>
+                  <p className="text-white/40 text-sm mt-1">Review your past security checks</p>
                 </div>
                 <div className="bg-white/5 border border-white/10 px-4 py-2 rounded-lg">
-                  <span className="mono text-xs text-white/60 font-bold uppercase tracking-widest">{history.length} Logs Persisted</span>
+                  <span className="mono text-xs text-white/60 font-bold uppercase tracking-widest">{history.length} Scans Found</span>
                 </div>
               </div>
               <HistoryView items={history} onSelectItem={selectHistoryItem} />
@@ -247,15 +247,15 @@ export default function App() {
                     <History size={20} className="text-white/40" />
                   </div>
                   <div>
-                    <h2 className="serif italic text-2xl text-white">Diagnostic Report</h2>
-                    <p className="text-[10px] font-mono text-white/30 uppercase tracking-[0.2em] mt-0.5">Verification Key: {currentScanId?.substring(0, 12)}</p>
+                    <h2 className="serif italic text-2xl text-white">Scan Result</h2>
+                    <p className="text-[10px] font-mono text-white/30 uppercase tracking-[0.2em] mt-0.5">ID: {currentScanId?.substring(0, 12)}</p>
                   </div>
                 </div>
                 <button 
                   onClick={() => setActiveTab('scan')}
                   className="px-6 py-2.5 bg-white/10 border border-white/10 text-white rounded-full font-mono text-[10px] font-bold uppercase tracking-widest hover:bg-white/15 transition-all"
                 >
-                  Terminate Probe
+                  Start New Scan
                 </button>
               </div>
               <ResultsView 

@@ -70,10 +70,10 @@ export const FileUpload: React.FC<FileUploadProps> = ({ onUpload, isLoading }) =
         </div>
         
         <h2 className="serif italic text-3xl text-white mb-3">
-          Initialize <span className="font-sans not-italic font-black uppercase tracking-tighter text-rose-500">Visual Probe</span>
+          Start a <span className="font-sans not-italic font-black uppercase tracking-tighter text-rose-500">Security Check</span>
         </h2>
         <p className="text-white/40 max-w-sm mb-10 font-sans text-sm leading-relaxed">
-          Ingest screen capture data for structural SSIM analysis, OCR vector extraction, and branding integrity verification.
+          Upload a screenshot of a suspicious email, text message, or website to see if it's safe.
         </p>
         
         <button
@@ -81,7 +81,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({ onUpload, isLoading }) =
           className="px-8 py-3.5 bg-white text-black rounded-full hover:bg-zinc-200 transition-all font-mono text-[10px] font-bold uppercase tracking-widest flex items-center gap-3 shadow-[0_10px_30px_rgba(255,255,255,0.1)] active:scale-95"
           id="select-file-button"
         >
-          SELECT SOURCE DATA <ChevronRight className="w-4 h-4" />
+          SELECT A SCREENSHOT <ChevronRight className="w-4 h-4" />
         </button>
       </div>
 
@@ -90,11 +90,11 @@ export const FileUpload: React.FC<FileUploadProps> = ({ onUpload, isLoading }) =
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="absolute inset-0 bg-[#0a0c10]/80 backdrop-blur-sm flex items-center justify-center z-50"
+            className="absolute inset-0 bg-[#050608]/80 backdrop-blur-sm flex items-center justify-center z-50"
           >
             <div className="flex flex-col items-center gap-6">
               <div className="w-12 h-12 border-2 border-rose-500 border-t-transparent rounded-full animate-spin" />
-              <div className="font-mono text-[10px] uppercase tracking-[0.4em] text-rose-500 animate-pulse">Running Neural Inference...</div>
+              <div className="font-mono text-[10px] uppercase tracking-[0.4em] text-rose-500 animate-pulse">Analyzing Screenshot...</div>
               <div className="flex gap-2">
                 <div className="w-1.5 h-1.5 rounded-full bg-white/20 animate-bounce [animation-delay:-0.3s]" />
                 <div className="w-1.5 h-1.5 rounded-full bg-white/20 animate-bounce [animation-delay:-0.15s]" />
